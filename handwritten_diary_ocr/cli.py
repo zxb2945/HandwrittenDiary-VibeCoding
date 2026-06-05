@@ -1,9 +1,7 @@
 from __future__ import annotations
 
-import argparse
 import json
 import os
-import sys
 import time
 from dataclasses import dataclass
 from pathlib import Path
@@ -30,137 +28,6 @@ class OcrResult:
     raw_response: dict
     succeeded: bool
     error: str | None = None
-
-
-def main(argv: list[str] | None = None) -> int:
-    load_env_file(Path(".env"))
-    args = parse_args(argv)
-
-    input_path = args.input
-    output_dir = args.output
-
-    if not input_path.exists():
-        print(f"Input path does not exist: {input_path}", file=sys.stderr)
-        return 2
-
-    images = discover_images(input_path, recursive=args.recursive)
-    if not images:
-        print(f"No supported images found in: {input_path}", file=sys.stderr)
-        return 2
-
-    key_file_credentials = load_key_file(args.key_file)
-    api_key = (
-        args.api_key
-        or key_file_credentials.get("api_key", "")
-        or os.getenv("BAIDU_OCR_API_KEY", "")
-    )
-    secret_key = (
-        args.secret_key
-        or key_file_credentials.get("secret_key", "")
-        or os.getenv("BAIDU_OCR_SECRET_KEY", "")
-    )
-
-    try:
-        client = BaiduOcrClient(
-            api_key,
-            secret_key,
-            timeout=args.timeout,
-            max_retries=args.retries,
-        )
-    except ValueError as exc:
-        print(str(exc), file=sys.stderr)
-        print(
-            "Set key/BaiduOCRKey.txt, BAIDU_OCR_API_KEY and BAIDU_OCR_SECRET_KEY, "
-            "or pass --api-key and --secret-key.",
-            file=sys.stderr,
-        )
-        return 2
-
-    text_dir = output_dir / "texts"
-    metadata_dir = output_dir / "metadata"
-    text_dir.mkdir(parents=True, exist_ok=True)
-    metadata_dir.mkdir(parents=True, exist_ok=True)
-
-    print(f"Found {len(images)} image(s).")
-    results: list[OcrResult] = []
-
-    for index, image_path in enumerate(images, start=1):
-        print(f"[{index}/{len(images)}] OCR: {image_path.name}")
-        result = recognize_image(client, image_path)
-        write_result(result, text_dir, metadata_dir)
-        results.append(result)
-
-        if args.delay > 0 and index < len(images):
-            time.sleep(args.delay)
-
-    combined_path = write_combined(results, output_dir, args.combined_format)
-    succeeded = sum(1 for result in results if result.succeeded)
-    failed = len(results) - succeeded
-
-    print(f"Done. Succeeded: {succeeded}. Failed: {failed}.")
-    print(f"Combined diary: {combined_path}")
-
-    return 1 if failed else 0
-
-
-def parse_args(argv: list[str] | None) -> argparse.Namespace:
-    parser = argparse.ArgumentParser(
-        prog="handwritten-diary-ocr",
-        description="Digitize handwritten Chinese diary images with Baidu OCR.",
-    )
-    parser.add_argument(
-        "input",
-        type=Path,
-        nargs="?",
-        default=Path("testphoto"),
-        help="Image file or directory to process. Default: testphoto",
-    )
-    parser.add_argument(
-        "-o",
-        "--output",
-        type=Path,
-        default=Path("ocr_output"),
-        help="Output directory. Default: ocr_output",
-    )
-    parser.add_argument(
-        "--key-file",
-        type=Path,
-        default=Path("key") / "BaiduOCRKey.txt",
-        help="Baidu OCR key file. Default: key/BaiduOCRKey.txt",
-    )
-    parser.add_argument(
-        "-r",
-        "--recursive",
-        action="store_true",
-        help="Scan input directories recursively.",
-    )
-    parser.add_argument(
-        "--combined-format",
-        choices=("md", "txt"),
-        default="md",
-        help="Format for the combined diary document. Default: md",
-    )
-    parser.add_argument("--api-key", help="Baidu OCR API key.")
-    parser.add_argument("--secret-key", help="Baidu OCR secret key.")
-    parser.add_argument(
-        "--delay",
-        type=float,
-        default=0.0,
-        help="Seconds to wait between OCR requests. Default: 0",
-    )
-    parser.add_argument(
-        "--timeout",
-        type=float,
-        default=30.0,
-        help="HTTP timeout in seconds. Default: 30",
-    )
-    parser.add_argument(
-        "--retries",
-        type=int,
-        default=2,
-        help="Retry count for failed Baidu OCR requests. Default: 2",
-    )
-    return parser.parse_args(argv)
 
 
 def load_env_file(path: Path) -> None:
