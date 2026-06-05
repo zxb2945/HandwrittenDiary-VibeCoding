@@ -1,0 +1,21 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Run Qt UI",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "handwritten_diary_ocr.app",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    },
+    {
+      "name": "Run CLI",
+      "type": "debugpy",
+      "request": "launch",
+      "module": "handwritten_diary_ocr",
+      "cwd": "${workspaceFolder}",
+      "console": "integratedTerminal"
+    }
+  ]
+}
