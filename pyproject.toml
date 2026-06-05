@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "handwritten-diary-ocr"
+version = "0.1.0"
+description = "Digitize handwritten Chinese diary images with Baidu OCR."
+readme = "README.md"
+requires-python = ">=3.10"
+dependencies = ["PySide6>=6.7"]
+
+[project.scripts]
+handwritten-diary-ocr = "handwritten_diary_ocr.cli:main"
+handwritten-diary-ocr-ui = "handwritten_diary_ocr.app:main"
