@@ -1,6 +1,5 @@
 import QtQuick 2.15
 import QtQuick.Controls 2.15
-import QtQuick.Dialogs 1.3
 import QtQuick.Layouts 1.3
 
 ApplicationWindow {
@@ -14,26 +13,6 @@ ApplicationWindow {
     FontLoader {
         id: appFont
         source: ""
-    }
-
-    FileDialog {
-        id: keyFileDialog
-        title: "Select Baidu OCR key file"
-        fileMode: FileDialog.OpenFile
-        nameFilters: ["Text files (*.txt)", "All files (*)"]
-        onAccepted: backend.setKeyFile(selectedFile.toString())
-    }
-
-    FolderDialog {
-        id: inputFolderDialog
-        title: "Select image folder"
-        onAccepted: backend.setInputDir(selectedFolder.toString())
-    }
-
-    FolderDialog {
-        id: outputFolderDialog
-        title: "Select output folder"
-        onAccepted: backend.setOutputDir(selectedFolder.toString())
     }
 
     header: ToolBar {
@@ -111,7 +90,7 @@ ApplicationWindow {
 
                 Button {
                     text: "Browse"
-                    onClicked: inputFolderDialog.open()
+                    onClicked: backend.chooseInputDir()
                 }
 
                 Label {
@@ -129,7 +108,7 @@ ApplicationWindow {
 
                 Button {
                     text: "Browse"
-                    onClicked: outputFolderDialog.open()
+                    onClicked: backend.chooseOutputDir()
                 }
 
                 Label {
@@ -147,7 +126,7 @@ ApplicationWindow {
 
                 Button {
                     text: "Browse"
-                    onClicked: keyFileDialog.open()
+                    onClicked: backend.chooseKeyFile()
                 }
             }
         }

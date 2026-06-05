@@ -4,14 +4,14 @@ import sys
 from pathlib import Path
 
 from PySide6.QtCore import QUrl
-from PySide6.QtGui import QGuiApplication
 from PySide6.QtQml import QQmlApplicationEngine
+from PySide6.QtWidgets import QApplication
 
 from .qt_backend import DiaryOcrBackend
 
 
 def main() -> int:
-    app = QGuiApplication(sys.argv)
+    app = QApplication(sys.argv)
     engine = QQmlApplicationEngine()
     engine.warnings.connect(lambda warnings: [print(warning.toString()) for warning in warnings])
 

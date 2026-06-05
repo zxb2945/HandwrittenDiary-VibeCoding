@@ -6,6 +6,7 @@ from pathlib import Path
 from typing import Any
 
 from PySide6.QtCore import Property, QObject, QUrl, Signal, Slot
+from PySide6.QtWidgets import QFileDialog
 
 from .baidu_ocr import BaiduOcrClient
 from .cli import (
@@ -111,6 +112,29 @@ class DiaryOcrBackend(QObject):
         if cleaned and cleaned != self._key_file:
             self._key_file = cleaned
             self.keyFileChanged.emit()
+
+    @Slot()
+    def chooseInputDir(self) -> None:
+        selected = QFileDialog.getExistingDirectory(None, "Select image folder", self._input_dir)
+        if selected:
+            self.setInputDir(selected)
+
+    @Slot()
+    def chooseOutputDir(self) -> None:
+        selected = QFileDialog.getExistingDirectory(None, "Select output folder", self._output_dir)
+        if selected:
+            self.setOutputDir(selected)
+
+    @Slot()
+    def chooseKeyFile(self) -> None:
+        selected, _ = QFileDialog.getOpenFileName(
+            None,
+            "Select Baidu OCR key file",
+            self._key_file,
+            "Text files (*.txt);;All files (*)",
+        )
+        if selected:
+            self.setKeyFile(selected)
 
     @Slot()
     def refreshImages(self) -> None:
